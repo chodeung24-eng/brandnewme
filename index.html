@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>my_year_20XX.exe - 연말 정산 & 새해 갓생 다짐서</title>
+  <!-- 픽셀 폰트 & 고딕 폰트 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css" />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <!-- PNG 저장용 html2canvas -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+  <style>
+    :root {
+      --bg-teal: #008080;
+      --win-cream: #FFFDF7;
+      --win-gray: #C0C0C0;
+      --title-pink: #F5C6EC;
+      --title-blue: #C4E4FF;
+      --mint-accent: #B5FFD9;
+      --pink-accent: #FFB3D9;
+      --yellow-accent: #FFF3A1;
+      --border-black: #181818;
+      --laser-red: #FF2E4C;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    input, textarea {
+      user-select: text;
+    }
+
+    body {
+      font-family: 'Pretendard', sans-serif;
+      background-color: var(--bg-teal);
+      background-image: radial-gradient(#006666 1px, transparent 1px);
+      background-size: 20px 20px;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: var(--border-black);
+    }
+
+    .pixel {
+      font-family: 'Galmuri11', 'Galmuri9', monospace;
+    }
+
+    /* 상단 안내 배너 */
+    .top-notice {
+      background: #FFFFFF;
+      border-bottom: 3px solid var(--border-black);
+      padding: 6px 16px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      z-index: 10;
+    }
+
+    /* 메인 바탕화면 영역 */
+    .desktop-area {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 16px 24px;
+      gap: 24px;
+    }
+
+    /* 좌측 배지 아이콘 줄 (클릭 이동 가능) */
+    .badge-dock {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 112px;
+      z-index: 5;
+    }
+
+    .dock-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+      padding: 6px 4px;
+      border-radius: 8px;
+      transition: transform 0.15s, background 0.15s;
+      cursor: default;
+    }
+
+    .badge-dock.interactive .dock-item {
+      cursor: pointer;
+    }
+
+    .badge-dock.interactive .dock-item:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-2px);
+    }
+
+    .dock-icon {
+      width: 54px;
+      height: 54px;
+      background: #E0E0E0;
+      border: 3px solid var(--border-black);
+      box-shadow: 3px 3px 0 var(--border-black);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      filter: grayscale(100%) opacity(0.6);
+      transition: all 0.25s ease;
+      position: relative;
+    }
+
+    /* 현재 선택된 단계 강조 */
+    .dock-item.current .dock-icon {
+      filter: none;
+      background: var(--mint-accent);
+      transform: scale(1.08);
+      box-shadow: 4px 4px 0 var(--border-black);
+    }
+
+    /* 완료된 단계 강조 */
+    .dock-item.unlocked .dock-icon {
+      filter: none;
+      background: var(--yellow-accent);
+    }
+
+    .dock-item.current.unlocked .dock-icon {
+      background: var(--mint-accent);
+    }
+
+    .dock-item.unlocked .dock-icon::after {
+      content: '✔';
+      position: absolute;
+      bottom: -6px;
+      right: -6px;
+      background: #2ECC71;
+      color: #fff;
+      font-size: 11px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--border-black);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+    }
+
+    .dock-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #FFFFFF;
+      text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+      line-height: 1.2;
+    }
+
+    .dock-item.current .dock-label {
+      color: var(--yellow-accent);
+    }
+
+    /* 메인 윈도우 창 */
+    .win-window {
+      width: 100%;
+      max-width: 960px;
+      height: calc(100vh - 96px);
+      max-height: 620px;
+      background: var(--win-cream);
+      border: 4px solid var(--border-black);
+      box-shadow: 8px 8px 0 var(--border-black);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .win-titlebar {
+      background: linear-gradient(90deg, var(--title-pink) 0%, var(--title-blue) 100%);
+      border-bottom: 4px solid var(--border-black);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .win-title-text {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .win-controls {
+      display: flex;
+      gap: 6px;
+    }
+
+    .win-btn-box {
+      width: 24px;
+      height: 24px;
+      background: #FFFFFF;
+      border: 2.5px solid var(--border-black);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    /* 창 내부 콘텐츠 */
+    .win-body {
+      flex: 1;
+      padding: 20px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 0. 시작 화면 */
+    .start-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+      height: 100%;
+      position: relative;
+    }
+
+    .creator-credit {
+      position: absolute;
+      top: 0;
+      right: 0;
+      background: #FFFFFF;
+      border: 2px solid var(--border-black);
+      box-shadow: 2px 2px 0 var(--border-black);
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--border-black);
+    }
+
+    .folder-badge-top {
+      background: #F8E8FF;
+      border: 3px solid var(--border-black);
+      box-shadow: 3px 3px 0 var(--border-black);
+      padding: 6px 18px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .main-title {
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      margin-top: 4px;
+    }
+
+    .sub-banner {
+      background: var(--mint-accent);
+      border: 3px solid var(--border-black);
+      padding: 8px 24px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .author-box {
+      border: 2.5px dashed var(--border-black);
+      padding: 8px 22px;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .name-input {
+      border: 2.5px solid var(--border-black);
+      padding: 6px 12px;
+      font-size: 16px;
+      font-family: 'Pretendard', sans-serif;
+      font-weight: 700;
+      width: 170px;
+      outline: none;
+      background: #FFFDF0;
+    }
+
+    .name-input:focus {
+      background: var(--yellow-accent);
+    }
+
+    .preview-icons {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 6px 0;
+    }
+
+    .preview-folder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      gap: 4px;
+    }
+
+    .preview-folder span.ico {
+      font-size: 28px;
+      background: #FFF;
+      border: 2.5px solid var(--border-black);
+      padding: 6px 10px;
+      box-shadow: 2px 2px 0 var(--border-black);
+    }
+
+    .retro-cta-btn {
+      background: linear-gradient(90deg, var(--pink-accent), var(--mint-accent));
+      border: 3.5px solid var(--border-black);
+      box-shadow: 5px 5px 0 var(--border-black);
+      padding: 12px 36px;
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .retro-cta-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 2px 2px 0 var(--border-black);
+    }
+
+    /* 1~5. 단계별 회고 입력 화면 */
+    .stage-screen {
+      display: none;
+      height: 100%;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+    }
+
+    .stage-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      border-bottom: 3px solid var(--border-black);
+      padding-bottom: 10px;
+    }
+
+    .stage-header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .stage-tag-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stage-tag {
+      background: var(--yellow-accent);
+      border: 2.5px solid var(--border-black);
+      padding: 3px 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .stage-guide {
+      font-size: 14px;
+      font-weight: 700;
+      color: #444;
+    }
+
+    .stage-title {
+      font-size: 26px;
+      font-weight: 900;
+    }
+
+    /* 질문 및 직접 입력 영역 */
+    .prompt-panel {
+      flex: 1;
+      background: #FFFFFF;
+      border: 3px solid var(--border-black);
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .question-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .question-card {
+      background: #F9FAFB;
+      border: 2.5px solid var(--border-black);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+
+    .question-card.filled {
+      background: #F2FFF8;
+      border-color: var(--border-black);
+    }
+
+    .q-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--border-black);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .q-badge {
+      background: var(--title-blue);
+      border: 1.5px solid var(--border-black);
+      padding: 1px 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .q-input {
+      width: 100%;
+      border: 2px solid var(--border-black);
+      background: #FFFFFF;
+      padding: 8px 12px;
+      font-size: 15px;
+      font-family: 'Pretendard', sans-serif;
+      font-weight: 600;
+      color: var(--border-black);
+      outline: none;
+    }
+
+    .q-input:focus {
+      background: #FFFDF0;
+      box-shadow: 3px 3px 0 var(--border-black);
+    }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      gap: 12px;
+    }
+
+    .nav-left-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .prev-btn {
+      background: #FFFFFF;
+      border: 3px solid var(--border-black);
+      box-shadow: 3px 3px 0 var(--border-black);
+      padding: 9px 18px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .prev-btn:hover {
+      background: #F0F0F0;
+    }
+
+    .prev-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--border-black);
+    }
+
+    .helper-hint {
+      font-size: 13px;
+      font-weight: 700;
+      color: #555;
+    }
+
+    .scan-btn {
+      background: var(--yellow-accent);
+      border: 3px solid var(--border-black);
+      box-shadow: 4px 4px 0 var(--border-black);
+      padding: 10px 26px;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .scan-btn:disabled {
+      background: #E0E0E0;
+      color: #888;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* 스캔 레이저 & 도장 연출 */
+    .laser-line {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 5px;
+      background: var(--laser-red);
+      box-shadow: 0 0 12px var(--laser-red), 0 0 24px var(--laser-red);
+      display: none;
+      z-index: 20;
+    }
+
+    @keyframes scanMove {
+      0% { top: 0%; }
+      50% { top: 96%; }
+      100% { top: 0%; }
+    }
+
+    .laser-active {
+      display: block;
+      animation: scanMove 0.75s ease-in-out;
+    }
+
+    .paid-stamp {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-12deg) scale(2.5);
+      border: 5px solid var(--laser-red);
+      color: var(--laser-red);
+      background: rgba(255, 255, 255, 0.94);
+      padding: 10px 24px;
+      font-size: 28px;
+      font-weight: 900;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 25;
+      transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .paid-stamp.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) rotate(-12deg) scale(1);
+    }
+
+    /* 휴지통 비우기 연출 (영역 3) */
+    .trash-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 253, 247, 0.96);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 25;
+      gap: 10px;
+    }
+
+    .trash-overlay.show {
+      display: flex;
+    }
+
+    .crumpled-paper {
+      font-size: 36px;
+      animation: dropTrash 0.75s ease-in forwards;
+    }
+
+    @keyframes dropTrash {
+      0% { transform: translateY(-60px) rotate(0deg) scale(1.2); opacity: 1; }
+      70% { transform: translateY(15px) rotate(180deg) scale(0.7); opacity: 1; }
+      100% { transform: translateY(30px) rotate(360deg) scale(0); opacity: 0; }
+    }
+
+    /* 6. 최종 결과 화면 (영수증) */
+    .result-screen {
+      display: none;
+      height: 100%;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 22px;
+      align-items: center;
+    }
+
+    .receipt-preview-wrap {
+      height: 100%;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      background: #EAECEF;
+      border: 3px solid var(--border-black);
+      padding: 16px 12px;
+      overflow-y: auto;
+    }
+
+    /* 실제 PNG로 캡처될 영수증 카드 */
+    #receipt-card {
+      width: 360px;
+      background: #FFFDF7;
+      border-left: 2px solid #181818;
+      border-right: 2px solid #181818;
+      padding: 18px 18px 20px;
+      color: #181818;
+      position: relative;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+    }
+
+    #receipt-card::before,
+    #receipt-card::after {
+      content: "";
+      display: block;
+      position: absolute;
+      left: -2px;
+      right: -2px;
+      height: 8px;
+      background-size: 16px 8px;
+    }
+
+    #receipt-card::before {
+      top: -8px;
+      background-image: linear-gradient(135deg, transparent 50%, #181818 50%), linear-gradient(225deg, transparent 50%, #181818 50%);
+    }
+
+    #receipt-card::after {
+      bottom: -8px;
+      background-image: linear-gradient(45deg, transparent 50%, #181818 50%), linear-gradient(315deg, transparent 50%, #181818 50%);
+    }
+
+    .rcp-header {
+      text-align: center;
+      border-bottom: 2px dashed #181818;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+
+    .rcp-header h2 {
+      font-size: 18px;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+
+    .rcp-meta {
+      font-size: 11px;
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-weight: 700;
+    }
+
+    .rcp-badges {
+      display: flex;
+      justify-content: space-around;
+      background: #F4F1EA;
+      border: 1.5px solid #181818;
+      padding: 6px 4px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .rcp-list {
+      font-size: 11.5px;
+      line-height: 1.45;
+      border-bottom: 2px dashed #181818;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+
+    .rcp-cat {
+      font-weight: 800;
+      margin-top: 8px;
+      margin-bottom: 3px;
+      background: #FFF3A1;
+      display: inline-block;
+      padding: 1px 6px;
+      border: 1px solid #181818;
+    }
+
+    .rcp-item {
+      padding-left: 4px;
+      margin-bottom: 3px;
+      word-break: keep-all;
+    }
+
+    .rcp-q-label {
+      color: #555;
+      font-weight: 700;
+    }
+
+    .rcp-a-text {
+      color: #181818;
+      font-weight: 800;
+    }
+
+    .rcp-footer {
+      text-align: center;
+    }
+
+    .rcp-sign-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1.5px solid #181818;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+      background: #FFFFFF;
+    }
+
+    .rcp-sign-info {
+      text-align: left;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    #receipt-sign-img {
+      height: 36px;
+      max-width: 120px;
+      object-fit: contain;
+    }
+
+    .rcp-barcode {
+      height: 32px;
+      background: repeating-linear-gradient(
+        90deg,
+        #181818 0px, #181818 3px,
+        transparent 3px, transparent 5px,
+        #181818 5px, #181818 6px,
+        transparent 6px, transparent 9px,
+        #181818 9px, #181818 13px,
+        transparent 13px, transparent 15px
+      );
+      margin: 6px 12px 4px;
+    }
+
+    /* 우측 서명 패드 및 다운로드 컨트롤 */
+    .sign-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sign-box {
+      background: #FFFFFF;
+      border: 3px solid var(--border-black);
+      padding: 12px;
+    }
+
+    .sign-box-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    #sign-canvas {
+      width: 100%;
+      height: 105px;
+      background: #FFFDF7;
+      border: 2px dashed var(--border-black);
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .small-btn {
+      background: #EFEFEF;
+      border: 2px solid var(--border-black);
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .result-sub-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* 하단 윈도우 작업 표시줄 */
+    .taskbar {
+      height: 38px;
+      background: var(--win-gray);
+      border-top: 3px solid #FFFFFF;
+      outline: 2px solid var(--border-black);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      z-index: 10;
+    }
+
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .start-btn {
+      background: var(--win-gray);
+      border: 2.5px solid var(--border-black);
+      box-shadow: inset 1.5px 1.5px 0 #FFF;
+      padding: 2px 10px;
+      font-weight: 900;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .active-tab {
+      background: #E4E4E4;
+      border: 2px solid var(--border-black);
+      padding: 2px 14px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .tray-clock {
+      border: 2px inset #888;
+      padding: 2px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #D4D4D4;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 안내 문구 -->
+  <div class="top-notice">
+    이 웹앱은 1년 동안의 나를 돌아보기 위해 만들었으며, 작성하신 모든 내용은 서버에 저장되지 않고 오직 사용자님의 기기에만 남습니다.
+  </div>
+
+  <!-- 바탕화면 영역 -->
+  <div class="desktop-area">
+    <!-- 왼쪽 배지 5개 아이콘 줄 (클릭 시 해당 단계로 자유 이동) -->
+    <aside class="badge-dock" id="badge-dock">
+      <div class="dock-item" id="badge-0" onclick="jumpToStage(0)">
+        <div class="dock-icon">🖥️</div>
+        <div class="dock-label">새로운 경험<br>(New)</div>
+      </div>
+      <div class="dock-item" id="badge-1" onclick="jumpToStage(1)">
+        <div class="dock-icon">🔄</div>
+        <div class="dock-label">나만의 변화<br>(Change)</div>
+      </div>
+      <div class="dock-item" id="badge-2" onclick="jumpToStage(2)">
+        <div class="dock-icon">🗑️</div>
+        <div class="dock-label">비울 것<br>(Stop)</div>
+      </div>
+      <div class="dock-item" id="badge-3" onclick="jumpToStage(3)">
+        <div class="dock-icon">📋</div>
+        <div class="dock-label">지킬 것<br>(Keep)</div>
+      </div>
+      <div class="dock-item" id="badge-4" onclick="jumpToStage(4)">
+        <div class="dock-icon">📁</div>
+        <div class="dock-label">시작할 것<br>(Start)</div>
+      </div>
+    </aside>
+
+    <!-- 메인 윈도우 창 -->
+    <main class="win-window">
+      <div class="win-titlebar">
+        <span class="win-title-text pixel" id="window-title">my_year_20XX.exe</span>
+        <div class="win-controls">
+          <div class="win-btn-box pixel">_</div>
+          <div class="win-btn-box pixel">□</div>
+          <div class="win-btn-box pixel">×</div>
+        </div>
+      </div>
+
+      <div class="win-body">
+        <!-- 0. 시작 화면 -->
+        <section class="start-screen" id="screen-start">
+          <div class="creator-credit pixel">제작자: 조혜승(chodeung24@gmail.com)</div>
+
+          <div class="folder-badge-top pixel">📅 기록 보관소</div>
+          <h1 class="main-title pixel">연말 정산 & 새해 갓생 다짐서</h1>
+          <div class="sub-banner pixel">내 컴퓨터 : 5단계의 기록 & 다짐 영수증</div>
+
+          <div class="author-box">
+            <span>작성자 이름 :</span>
+            <input type="text" id="user-name-input" class="name-input" placeholder="이름 또는 닉네임" maxlength="12" />
+          </div>
+
+          <div class="preview-icons">
+            <div class="preview-folder"><span class="ico">🖥️</span>새로운 경험</div>
+            <div class="preview-folder"><span class="ico">🔄</span>나만의 변화</div>
+            <div class="preview-folder"><span class="ico">🗑️</span>비울 것</div>
+            <div class="preview-folder"><span class="ico">📋</span>지킬 것</div>
+            <div class="preview-folder"><span class="ico">📁</span>시작할 것</div>
+          </div>
+
+          <button class="retro-cta-btn pixel" onclick="startApp()">시스템 스캔 시작하기 ▶</button>
+        </section>
+
+        <!-- 1~5. 단계별 회고 질문 & 직접 입력 화면 -->
+        <section class="stage-screen" id="screen-stage">
+          <div class="stage-header">
+            <div class="stage-header-left">
+              <div class="stage-tag-row">
+                <span class="stage-tag pixel" id="stage-step-tag">STEP 1 / 5</span>
+                <span class="stage-guide" id="stage-guide-text">올해 처음 도전했거나 낯선 곳에서 얻은 영감을 적어 보세요.</span>
+              </div>
+              <h2 class="stage-title pixel" id="stage-title-text">1. 새로운 경험 (New)</h2>
+            </div>
+            <div class="pixel" style="font-size:14px; font-weight:700;" id="stage-progress-text">기록 완료: 0 / 3</div>
+          </div>
+
+          <div class="prompt-panel">
+            <div class="laser-line" id="laser-line"></div>
+            <div class="paid-stamp pixel" id="paid-stamp">PAID / 기록 스캔 완료</div>
+            <div class="trash-overlay" id="trash-overlay">
+              <div class="crumpled-paper">📄💨</div>
+              <div style="font-size:44px;">🗑️</div>
+              <div class="pixel" style="font-size:18px; font-weight:900;">비우고 싶은 습관 휴지통 이동 완료!</div>
+            </div>
+
+            <div class="question-list" id="question-list-container">
+              <!-- 질문 3개와 직접 입력창 동적 생성 -->
+            </div>
+
+            <div class="action-row">
+              <div class="nav-left-group">
+                <button class="prev-btn pixel" id="stage-prev-btn" onclick="goPrev()">◀ 이전 단계</button>
+                <span class="helper-hint">※ 왼쪽 아이콘을 눌러 언제든 다른 단계로 이동할 수 있어요.</span>
+              </div>
+              <button class="scan-btn pixel" id="stage-action-btn" disabled onclick="completeStage()">기록 스캔하기 🔍</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. 최종 영수증 결과 화면 -->
+        <section class="result-screen" id="screen-result">
+          <div class="receipt-preview-wrap">
+            <div id="receipt-card">
+              <div class="rcp-header">
+                <h2 class="pixel">MY_YEAR_20XX_RECEIPT</h2>
+                <div style="font-size:12px; font-weight:700;">올해 정산 & 새해 갓생 예약 영수증</div>
+                <div class="rcp-meta pixel">
+                  <span>STORE: MY_YEAR_24H</span>
+                  <span id="rcp-date">DATE: 20XX.12.31</span>
+                </div>
+              </div>
+
+              <div class="rcp-badges pixel">
+                <span>🖥️ NEW</span>
+                <span>🔄 CHG</span>
+                <span>🗑️ STP</span>
+                <span>📋 KEP</span>
+                <span>📁 SRT</span>
+              </div>
+
+              <div class="rcp-list" id="rcp-items-list">
+                <!-- 사용자가 입력한 15개의 회고 & 다짐 자동 삽입 -->
+              </div>
+
+              <div class="rcp-footer">
+                <div class="rcp-sign-row">
+                  <div class="rcp-sign-info">
+                    <div>작성자: <span id="rcp-user-name">갓생러</span></div>
+                    <div style="font-size:10px; color:#555; margin-top:2px;">직접 기록한 15가지 회고와 다짐을 인증합니다.</div>
+                  </div>
+                  <img id="receipt-sign-img" alt="서명" style="display:none;" />
+                </div>
+                <div class="rcp-barcode"></div>
+                <div class="pixel" style="font-size:10px; letter-spacing:2px;">* 20XX-GODSAENG-OK *</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sign-controls">
+            <div style="background:var(--mint-accent); border:3px solid var(--border-black); padding:12px;">
+              <div class="pixel" style="font-size:18px; font-weight:900;">🎉 5개 폴더 기록 & 스캔 완료!</div>
+              <div style="font-size:14px; font-weight:700; margin-top:4px;">왼쪽 영수증에 내가 적은 답변이 모두 담겼어요. 서명 후 PNG로 저장하세요.</div>
+            </div>
+
+            <div class="sign-box">
+              <div class="sign-box-title">
+                <span>✍️ 다짐 서명 입력 패드</span>
+                <button class="small-btn" onclick="clearSignature()">지우기</button>
+              </div>
+              <canvas id="sign-canvas"></canvas>
+            </div>
+
+            <button class="retro-cta-btn pixel" style="width:100%; font-size:18px;" onclick="downloadReceiptPNG()">
+              다짐서 출력하기 (PNG 저장) 🖨️
+            </button>
+            <div class="result-sub-btns">
+              <button class="small-btn pixel" style="padding:8px; font-size:12px;" onclick="jumpToStage(4)">◀ 내용 수정하러 가기</button>
+              <button class="small-btn pixel" style="padding:8px; font-size:12px;" onclick="location.reload()">처음부터 다시 하기</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- 하단 작업 표시줄 -->
+  <footer class="taskbar">
+    <div class="task-left">
+      <div class="start-btn pixel">🪟 Start</div>
+      <div class="active-tab pixel">📁 my_year_20XX.exe</div>
+    </div>
+    <div class="tray-clock pixel" id="tray-clock">20XX PM 11:59</div>
+  </footer>
+
+  <script>
+    const STAGES = [
+      {
+        title: "1. 새로운 경험 (New)",
+        guide: "올 한 해 처음 도전했거나 낯선 곳에서 얻은 영감을 직접 기록해 보세요.",
+        btnText: "기록 스캔하기 🔍",
+        type: "scan",
+        questions: [
+          {
+            q: "올해 생애 처음으로 도전해 본 일이나 새롭게 가본 곳은 무엇인가요?",
+            short: "첫 도전/공간",
+            placeholder: "예: 혼자 떠난 당일치기 여행, 새로운 운동 시작하기"
+          },
+          {
+            q: "올해 새롭게 알게 되어 내 일상을 즐겁게 만든 취향·콘텐츠·배움은 무엇인가요?",
+            short: "새로운 취향",
+            placeholder: "예: 야구 직관의 재미, 데이터 시각화 공부, 좋아진 책 한 권"
+          },
+          {
+            q: "새해에 꼭 한 번 새롭게 경험해 보고 싶은 일은 무엇인가요?",
+            short: "새해 첫 경험",
+            placeholder: "예: 새로운 악기 배우기, 낯선 동네 산책 코스 개척하기"
+          }
+        ]
+      },
+      {
+        title: "2. 나만의 변화 (Change)",
+        guide: "1년 전의 나와 비교했을 때 생각이 깊어졌거나 태도가 달라진 점을 돌아봅니다.",
+        btnText: "기록 스캔하기 🔍",
+        type: "scan",
+        questions: [
+          {
+            q: "작년의 나와 비교했을 때, 생각이나 태도가 가장 성숙해진 부분은 무엇인가요?",
+            short: "성숙해진 태도",
+            placeholder: "예: 예상치 못한 변수에도 당황하지 않고 차분히 대처하게 됨"
+          },
+          {
+            q: "올해 겪은 시행착오나 어려움 속에서 내가 발견한 나만의 강점은 무엇인가요?",
+            short: "발견한 강점",
+            placeholder: "예: 끝까지 책임감을 가지고 문제를 해결해 내는 끈기"
+          },
+          {
+            q: "올 한 해 가장 수고한 나 자신에게 해주고 싶은 칭찬 한마디를 적어 보세요.",
+            short: "나에게 칭찬",
+            placeholder: "예: 바쁜 일상 속에서도 내 중심을 잃지 않고 잘 버텨줘서 고마워!"
+          }
+        ]
+      },
+      {
+        title: "3. 비울 것 (Stop)",
+        guide: "내 에너지를 갉아먹던 습관이나 불필요한 마음을 휴지통에 비워 냅니다.",
+        btnText: "휴지통에 비우기 🗑️",
+        type: "trash",
+        questions: [
+          {
+            q: "올해 나를 가장 피곤하게 만들었거나 에너지를 뺏어간 습관은 무엇인가요?",
+            short: "버릴 습관",
+            placeholder: "예: 자기 전 목적 없이 스마트폰 오래 보기, 일 미루기"
+          },
+          {
+            q: "내년에는 더 이상 신경 쓰지 않고 마음에서 비워내고 싶은 걱정거리는 무엇인가요?",
+            short: "비울 걱정",
+            placeholder: "예: 내가 통제할 수 없는 타인의 시선이나 지나간 일에 대한 후회"
+          },
+          {
+            q: "일상 속에서 과감히 줄이거나 정리하고 싶은 물건·소비·일정은 무엇인가요?",
+            short: "줄일 것",
+            placeholder: "예: 충동적인 야식 주문, 의미 없는 모임 줄이기"
+          }
+        ]
+      },
+      {
+        title: "4. 지킬 것 (Keep)",
+        guide: "올해 나를 지탱해 준 소중한 루틴과 고마운 사람들을 내년에도 이어갑니다.",
+        btnText: "기록 스캔하기 🔍",
+        type: "scan",
+        questions: [
+          {
+            q: "올해 내가 꾸준히 해냈고, 내년에도 흔들림 없이 지키고 싶은 좋은 루틴은 무엇인가요?",
+            short: "지킬 루틴",
+            placeholder: "예: 매달 다이어리 정리하기, 주 3회 꾸준히 운동하기"
+          },
+          {
+            q: "올 한 해 내 곁에서 큰 힘이 되어준 고마운 사람(또는 존재)은 누구인가요?",
+            short: "고마운 존재",
+            placeholder: "예: 언제든 응원해 주는 가족, 함께 웃어준 친구와 동료들"
+          },
+          {
+            q: "어떤 상황에서도 절대 잃고 싶지 않은 나만의 핵심 가치나 기준은 무엇인가요?",
+            short: "나의 기준",
+            placeholder: "예: 다정함과 솔직함 잃지 않기, 내 몸과 마음 먼저 돌보기"
+          }
+        ]
+      },
+      {
+        title: "5. 시작할 것 (Start)",
+        guide: "새해에 새롭게 심어볼 작지만 확실한 행동 목표를 영수증에 예약합니다.",
+        btnText: "기록 스캔하기 🔍",
+        type: "scan",
+        questions: [
+          {
+            q: "새해에 매일 10~15분씩 가볍게 시작해 보고 싶은 작은 행동은 무엇인가요?",
+            short: "매일 15분",
+            placeholder: "예: 아침 물 한 잔과 스트레칭, 하루 10쪽 책 읽기"
+          },
+          {
+            q: "새해에 새롭게 도전하거나 배우고 싶은 목표(공부·취미·재테크 등)는 무엇인가요?",
+            short: "새해 목표",
+            placeholder: "예: 나만의 수업/업무 포트폴리오 정리하기, 꾸준한 자산 관리"
+          },
+          {
+            q: "새해의 나에게 보내는 한 줄 응원 또는 다짐 문구를 적어 주세요.",
+            short: "새해 다짐",
+            placeholder: "예: 완벽하지 않아도 괜찮아, 어제보다 한 걸음만 더 나아가자!"
+          }
+        ]
+      }
+    ];
+
+    const userAnswers = STAGES.map(() => ["", "", ""]);
+    const completedStages = [false, false, false, false, false];
+    let currentStage = 0;
+    let isStarted = false;
+    let isAnimating = false;
+    let userName = "갓생러";
+
+    document.getElementById("user-name-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") startApp();
+    });
+
+    function startApp() {
+      const inputVal = document.getElementById("user-name-input").value.trim();
+      if (inputVal) userName = inputVal;
+      isStarted = true;
+      document.getElementById("badge-dock").classList.add("interactive");
+      document.getElementById("screen-start").style.display = "none";
+      document.getElementById("screen-stage").style.display = "flex";
+      renderStage(0);
+    }
+
+    function updateDockState(activeIdx) {
+      for (let i = 0; i < STAGES.length; i++) {
+        const dockEl = document.getElementById(`badge-${i}`);
+        dockEl.classList.toggle("current", i === activeIdx);
+        dockEl.classList.toggle("unlocked", completedStages[i]);
+      }
+    }
+
+    function jumpToStage(targetIdx) {
+      if (!isStarted || isAnimating) return;
+      document.getElementById("screen-result").style.display = "none";
+      document.getElementById("screen-stage").style.display = "flex";
+      renderStage(targetIdx);
+    }
+
+    function goPrev() {
+      if (isAnimating) return;
+      if (currentStage > 0) {
+        renderStage(currentStage - 1);
+      } else {
+        isStarted = false;
+        document.getElementById("badge-dock").classList.remove("interactive");
+        updateDockState(-1);
+        document.getElementById("screen-stage").style.display = "none";
+        document.getElementById("screen-start").style.display = "flex";
+      }
+    }
+
+    function renderStage(idx) {
+      currentStage = idx;
+      updateDockState(idx);
+
+      const data = STAGES[idx];
+      document.getElementById("stage-step-tag").textContent = `STEP ${idx + 1} / 5`;
+      document.getElementById("stage-guide-text").textContent = data.guide;
+      document.getElementById("stage-title-text").textContent = data.title;
+
+      const prevBtn = document.getElementById("stage-prev-btn");
+      prevBtn.textContent = idx === 0 ? "◀ 시작 화면" : `◀ ${idx}단계로`;
+
+      const container = document.getElementById("question-list-container");
+      container.innerHTML = "";
+
+      data.questions.forEach((item, qIdx) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+        if (userAnswers[idx][qIdx].trim()) card.classList.add("filled");
+
+        card.innerHTML = `
+          <div class="q-title">
+            <span class="q-badge pixel">Q${qIdx + 1}</span>
+            <span>${item.q}</span>
+          </div>
+          <input
+            type="text"
+            class="q-input"
+            placeholder="${item.placeholder}"
+            value="${userAnswers[idx][qIdx].replace(/"/g, '&quot;')}"
+            maxlength="80"
+          />
+        `;
+
+        const inputEl = card.querySelector("input");
+        inputEl.addEventListener("input", (e) => {
+          userAnswers[idx][qIdx] = e.target.value;
+          card.classList.toggle("filled", e.target.value.trim().length > 0);
+          updateInputProgress();
+        });
+
+        container.appendChild(card);
+      });
+
+      const btn = document.getElementById("stage-action-btn");
+      btn.textContent = data.btnText;
+      document.getElementById("paid-stamp").classList.remove("show");
+      document.getElementById("trash-overlay").classList.remove("show");
+      updateInputProgress();
+
+      const firstInput = container.querySelector("input");
+      if (firstInput) firstInput.focus();
+    }
+
+    function updateInputProgress() {
+      const filledCount = userAnswers[currentStage].filter((ans) => ans.trim().length > 0).length;
+      document.getElementById("stage-progress-text").textContent = `기록 완료: ${filledCount} / 3`;
+      document.getElementById("stage-action-btn").disabled = filledCount < 3;
+    }
+
+    function completeStage() {
+      if (isAnimating) return;
+      isAnimating = true;
+      const btn = document.getElementById("stage-action-btn");
+      btn.disabled = true;
+      const data = STAGES[currentStage];
+
+      completedStages[currentStage] = true;
+      updateDockState(currentStage);
+
+      if (data.type === "trash") {
+        document.getElementById("trash-overlay").classList.add("show");
+        setTimeout(() => {
+          isAnimating = false;
+          goNext();
+        }, 1050);
+      } else {
+        const laser = document.getElementById("laser-line");
+        laser.classList.add("laser-active");
+        setTimeout(() => {
+          laser.classList.remove("laser-active");
+          document.getElementById("paid-stamp").classList.add("show");
+        }, 650);
+        setTimeout(() => {
+          isAnimating = false;
+          goNext();
+        }, 1300);
+      }
+    }
+
+    function goNext() {
+      if (currentStage + 1 < STAGES.length) {
+        renderStage(currentStage + 1);
+      } else {
+        const firstIncomplete = userAnswers.findIndex((arr) => arr.some((v) => v.trim().length === 0));
+        if (firstIncomplete !== -1) {
+          alert(`${firstIncomplete + 1}단계에 아직 비어 있는 질문이 있어요! 해당 단계로 이동합니다.`);
+          renderStage(firstIncomplete);
+        } else {
+          showResultScreen();
+        }
+      }
+    }
+
+    function showResultScreen() {
+      updateDockState(-1);
+      document.getElementById("screen-stage").style.display = "none";
+      document.getElementById("screen-result").style.display = "grid";
+
+      const now = new Date();
+      const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, "0")}.${String(now.getDate()).padStart(2, "0")}`;
+      document.getElementById("rcp-date").textContent = `DATE: ${dateStr}`;
+      document.getElementById("rcp-user-name").textContent = userName;
+
+      const listEl = document.getElementById("rcp-items-list");
+      listEl.innerHTML = "";
+
+      STAGES.forEach((st, sIdx) => {
+        const catDiv = document.createElement("div");
+        catDiv.className = "rcp-cat";
+        catDiv.textContent = st.title;
+        listEl.appendChild(catDiv);
+
+        st.questions.forEach((qObj, qIdx) => {
+          const itemDiv = document.createElement("div");
+          itemDiv.className = "rcp-item";
+          const ansText = userAnswers[sIdx][qIdx].trim();
+          itemDiv.innerHTML = `<span class="rcp-q-label">[${qObj.short}]</span> <span class="rcp-a-text">${escapeHTML(ansText)}</span>`;
+          listEl.appendChild(itemDiv);
+        });
+      });
+
+      initSignaturePad();
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // 손글씨 서명 패드 로직
+    let signCanvas, signCtx, isDrawing = false, hasSigned = false, signPadInitialized = false;
+
+    function initSignaturePad() {
+      signCanvas = document.getElementById("sign-canvas");
+      signCanvas.width = signCanvas.offsetWidth;
+      signCanvas.height = signCanvas.offsetHeight;
+      signCtx = signCanvas.getContext("2d");
+      signCtx.lineWidth = 3;
+      signCtx.lineCap = "round";
+      signCtx.strokeStyle = "#181818";
+
+      if (hasSigned) {
+        const existingImg = document.getElementById("receipt-sign-img");
+        if (existingImg.src) signCtx.drawImage(existingImg, 0, 0);
+      }
+
+      if (signPadInitialized) return;
+      signPadInitialized = true;
+
+      const getPos = (e) => {
+        const rect = signCanvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      };
+
+      const startDraw = (e) => {
+        isDrawing = true;
+        hasSigned = true;
+        const pos = getPos(e);
+        signCtx.beginPath();
+        signCtx.moveTo(pos.x, pos.y);
+      };
+
+      const draw = (e) => {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        signCtx.lineTo(pos.x, pos.y);
+        signCtx.stroke();
+      };
+
+      const endDraw = () => {
+        if (!isDrawing) return;
+        isDrawing = false;
+        updateReceiptSignature();
+      };
+
+      signCanvas.addEventListener("mousedown", startDraw);
+      signCanvas.addEventListener("mousemove", draw);
+      window.addEventListener("mouseup", endDraw);
+
+      signCanvas.addEventListener("touchstart", startDraw, { passive: false });
+      signCanvas.addEventListener("touchmove", draw, { passive: false });
+      window.addEventListener("touchend", endDraw);
+    }
+
+    function updateReceiptSignature() {
+      const img = document.getElementById("receipt-sign-img");
+      if (hasSigned) {
+        img.src = signCanvas.toDataURL("image/png");
+        img.style.display = "block";
+      } else {
+        img.style.display = "none";
+      }
+    }
+
+    function clearSignature() {
+      signCtx.clearRect(0, 0, signCanvas.width, signCanvas.height);
+      hasSigned = false;
+      updateReceiptSignature();
+    }
+
+    function downloadReceiptPNG() {
+      const target = document.getElementById("receipt-card");
+      html2canvas(target, {
+        scale: 2,
+        backgroundColor: "#FFFDF7"
+      }).then((canvas) => {
+        const link = document.createElement("a");
+        link.download = `MY_YEAR_20XX_RECEIPT_${userName}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      });
+    }
+  </script>
+</body>
+</html>
