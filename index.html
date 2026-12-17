@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>my_year_20XX.exe - 연말 정산 & 새해 갓생 다짐서</title>
   <!-- 픽셀 폰트 & 고딕 폰트 -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css" />
@@ -35,14 +35,19 @@
       user-select: text;
     }
 
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+    }
+
     body {
       font-family: 'Pretendard', sans-serif;
       background-color: var(--bg-teal);
       background-image: radial-gradient(#006666 1px, transparent 1px);
       background-size: 20px 20px;
-      height: 100vh;
-      width: 100vw;
-      overflow: hidden;
+      min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -57,16 +62,19 @@
     .top-notice {
       background: #FFFFFF;
       border-bottom: 3px solid var(--border-black);
-      padding: 6px 16px;
+      padding: 8px 14px;
       text-align: center;
-      font-size: 14px;
+      font-size: clamp(12px, 1.1vw, 16px);
+      line-height: 1.4;
       font-weight: 700;
       z-index: 10;
+      word-break: keep-all;
     }
 
     /* 메인 바탕화면 영역 */
     .desktop-area {
       flex: 1;
+      width: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -81,6 +89,7 @@
       flex-direction: column;
       gap: 12px;
       width: 112px;
+      flex-shrink: 0;
       z-index: 5;
     }
 
@@ -106,8 +115,8 @@
     }
 
     .dock-icon {
-      width: 54px;
-      height: 54px;
+      width: 56px;
+      height: 56px;
       background: #E0E0E0;
       border: 3px solid var(--border-black);
       box-shadow: 3px 3px 0 var(--border-black);
@@ -120,15 +129,13 @@
       position: relative;
     }
 
-    /* 현재 선택된 단계 강조 */
     .dock-item.current .dock-icon {
       filter: none;
       background: var(--mint-accent);
-      transform: scale(1.08);
+      transform: scale(1.06);
       box-shadow: 4px 4px 0 var(--border-black);
     }
 
-    /* 완료된 단계 강조 */
     .dock-item.unlocked .dock-icon {
       filter: none;
       background: var(--yellow-accent);
@@ -161,7 +168,8 @@
       font-weight: 700;
       color: #FFFFFF;
       text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
-      line-height: 1.2;
+      line-height: 1.25;
+      word-break: keep-all;
     }
 
     .dock-item.current .dock-label {
@@ -171,9 +179,8 @@
     /* 메인 윈도우 창 */
     .win-window {
       width: 100%;
-      max-width: 960px;
-      height: calc(100vh - 96px);
-      max-height: 620px;
+      max-width: 980px;
+      min-height: min(620px, calc(100dvh - 110px));
       background: var(--win-cream);
       border: 4px solid var(--border-black);
       box-shadow: 8px 8px 0 var(--border-black);
@@ -190,17 +197,20 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
     }
 
     .win-title-text {
-      font-size: 16px;
+      font-size: clamp(14px, 1.3vw, 18px);
       font-weight: 700;
       letter-spacing: 0.5px;
+      word-break: break-all;
     }
 
     .win-controls {
       display: flex;
       gap: 6px;
+      flex-shrink: 0;
     }
 
     .win-btn-box {
@@ -223,7 +233,6 @@
       flex-direction: column;
       justify-content: center;
       position: relative;
-      overflow: hidden;
     }
 
     /* 0. 시작 화면 */
@@ -234,14 +243,13 @@
       justify-content: center;
       text-align: center;
       gap: 14px;
-      height: 100%;
+      width: 100%;
       position: relative;
+      padding-top: 8px;
     }
 
     .creator-credit {
-      position: absolute;
-      top: 0;
-      right: 0;
+      align-self: flex-end;
       background: #FFFFFF;
       border: 2px solid var(--border-black);
       box-shadow: 2px 2px 0 var(--border-black);
@@ -249,6 +257,7 @@
       font-size: 12px;
       font-weight: 700;
       color: var(--border-black);
+      word-break: break-word;
     }
 
     .folder-badge-top {
@@ -256,43 +265,49 @@
       border: 3px solid var(--border-black);
       box-shadow: 3px 3px 0 var(--border-black);
       padding: 6px 18px;
-      font-size: 15px;
+      font-size: clamp(13px, 1.2vw, 17px);
       font-weight: 700;
     }
 
     .main-title {
-      font-size: 38px;
+      font-size: clamp(24px, 3vw, 44px);
+      line-height: 1.25;
       font-weight: 900;
       letter-spacing: -0.5px;
-      margin-top: 4px;
+      word-break: keep-all;
     }
 
     .sub-banner {
       background: var(--mint-accent);
       border: 3px solid var(--border-black);
-      padding: 8px 24px;
-      font-size: 18px;
+      padding: 8px 20px;
+      font-size: clamp(14px, 1.4vw, 21px);
       font-weight: 700;
+      word-break: keep-all;
     }
 
     .author-box {
       border: 2.5px dashed var(--border-black);
-      padding: 8px 22px;
+      padding: 10px 20px;
       background: #FFFFFF;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
+      justify-content: center;
       gap: 10px;
-      font-size: 16px;
+      font-size: clamp(15px, 1.2vw, 18px);
       font-weight: 700;
+      width: min(100%, 420px);
     }
 
     .name-input {
       border: 2.5px solid var(--border-black);
-      padding: 6px 12px;
-      font-size: 16px;
+      padding: 8px 12px;
+      font-size: clamp(15px, 1.2vw, 18px);
       font-family: 'Pretendard', sans-serif;
       font-weight: 700;
-      width: 170px;
+      width: min(100%, 200px);
+      min-height: 44px;
       outline: none;
       background: #FFFDF0;
     }
@@ -303,22 +318,26 @@
 
     .preview-icons {
       display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
       align-items: center;
-      gap: 16px;
-      margin: 6px 0;
+      gap: 12px 16px;
+      margin: 4px 0;
+      width: 100%;
     }
 
     .preview-folder {
       display: flex;
       flex-direction: column;
       align-items: center;
-      font-size: 12px;
+      font-size: clamp(12px, 1vw, 14px);
       font-weight: 700;
       gap: 4px;
+      word-break: keep-all;
     }
 
     .preview-folder span.ico {
-      font-size: 28px;
+      font-size: clamp(24px, 2vw, 32px);
       background: #FFF;
       border: 2.5px solid var(--border-black);
       padding: 6px 10px;
@@ -329,11 +348,14 @@
       background: linear-gradient(90deg, var(--pink-accent), var(--mint-accent));
       border: 3.5px solid var(--border-black);
       box-shadow: 5px 5px 0 var(--border-black);
-      padding: 12px 36px;
-      font-size: 20px;
+      padding: 13px 32px;
+      min-height: 48px;
+      font-size: clamp(16px, 1.4vw, 22px);
       font-weight: 900;
       cursor: pointer;
       transition: transform 0.1s;
+      max-width: 100%;
+      word-break: keep-all;
     }
 
     .retro-cta-btn:active {
@@ -344,7 +366,8 @@
     /* 1~5. 단계별 회고 입력 화면 */
     .stage-screen {
       display: none;
-      height: 100%;
+      width: 100%;
+      flex: 1;
       flex-direction: column;
       justify-content: space-between;
       gap: 12px;
@@ -355,6 +378,8 @@
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 16px;
       border-bottom: 3px solid var(--border-black);
       padding-bottom: 10px;
     }
@@ -363,31 +388,43 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
+      min-width: 0;
     }
 
     .stage-tag-row {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
+      gap: 8px 10px;
     }
 
     .stage-tag {
       background: var(--yellow-accent);
       border: 2.5px solid var(--border-black);
       padding: 3px 10px;
-      font-size: 13px;
+      font-size: clamp(12px, 1vw, 15px);
       font-weight: 700;
+      flex-shrink: 0;
     }
 
     .stage-guide {
-      font-size: 14px;
+      font-size: clamp(13px, 1.1vw, 16px);
       font-weight: 700;
       color: #444;
+      word-break: keep-all;
     }
 
     .stage-title {
-      font-size: 26px;
+      font-size: clamp(21px, 2vw, 32px);
       font-weight: 900;
+      line-height: 1.25;
+      word-break: keep-all;
+    }
+
+    .stage-progress {
+      font-size: clamp(13px, 1.1vw, 16px);
+      font-weight: 700;
+      white-space: nowrap;
     }
 
     /* 질문 및 직접 입력 영역 */
@@ -401,6 +438,7 @@
       justify-content: space-between;
       position: relative;
       overflow: hidden;
+      gap: 12px;
     }
 
     .question-list {
@@ -414,10 +452,10 @@
     .question-card {
       background: #F9FAFB;
       border: 2.5px solid var(--border-black);
-      padding: 10px 14px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
       transition: background 0.15s;
     }
 
@@ -427,28 +465,33 @@
     }
 
     .q-title {
-      font-size: 16px;
+      font-size: clamp(14px, 1.2vw, 19px);
+      line-height: 1.4;
       font-weight: 800;
       color: var(--border-black);
       display: flex;
-      align-items: center;
-      gap: 6px;
+      align-items: flex-start;
+      gap: 8px;
+      word-break: keep-all;
     }
 
     .q-badge {
       background: var(--title-blue);
       border: 1.5px solid var(--border-black);
-      padding: 1px 6px;
-      font-size: 11px;
+      padding: 2px 7px;
+      font-size: clamp(11px, 0.9vw, 13px);
       font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
     }
 
     .q-input {
       width: 100%;
+      min-height: 44px;
       border: 2px solid var(--border-black);
       background: #FFFFFF;
-      padding: 8px 12px;
-      font-size: 15px;
+      padding: 9px 12px;
+      font-size: clamp(14px, 1.15vw, 18px);
       font-family: 'Pretendard', sans-serif;
       font-weight: 600;
       color: var(--border-black);
@@ -462,24 +505,27 @@
 
     .action-row {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      margin-top: 10px;
-      gap: 12px;
+      margin-top: 4px;
+      gap: 10px 12px;
     }
 
     .nav-left-group {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 12px;
+      gap: 10px 12px;
     }
 
     .prev-btn {
       background: #FFFFFF;
       border: 3px solid var(--border-black);
       box-shadow: 3px 3px 0 var(--border-black);
-      padding: 9px 18px;
-      font-size: 15px;
+      padding: 10px 18px;
+      min-height: 44px;
+      font-size: clamp(14px, 1.1vw, 17px);
       font-weight: 800;
       cursor: pointer;
     }
@@ -494,9 +540,10 @@
     }
 
     .helper-hint {
-      font-size: 13px;
+      font-size: clamp(12px, 0.95vw, 14px);
       font-weight: 700;
       color: #555;
+      word-break: keep-all;
     }
 
     .scan-btn {
@@ -504,7 +551,8 @@
       border: 3px solid var(--border-black);
       box-shadow: 4px 4px 0 var(--border-black);
       padding: 10px 26px;
-      font-size: 18px;
+      min-height: 48px;
+      font-size: clamp(16px, 1.3vw, 20px);
       font-weight: 900;
       cursor: pointer;
       flex-shrink: 0;
@@ -550,11 +598,12 @@
       color: var(--laser-red);
       background: rgba(255, 255, 255, 0.94);
       padding: 10px 24px;
-      font-size: 28px;
+      font-size: clamp(20px, 2vw, 30px);
       font-weight: 900;
       opacity: 0;
       pointer-events: none;
       z-index: 25;
+      white-space: nowrap;
       transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
@@ -572,6 +621,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      text-align: center;
+      padding: 16px;
       z-index: 25;
       gap: 10px;
     }
@@ -594,30 +645,33 @@
     /* 6. 최종 결과 화면 (영수증) */
     .result-screen {
       display: none;
-      height: 100%;
+      width: 100%;
+      flex: 1;
       grid-template-columns: 1.2fr 0.8fr;
       gap: 22px;
       align-items: center;
     }
 
     .receipt-preview-wrap {
-      height: 100%;
+      width: 100%;
+      max-height: 540px;
       display: flex;
       align-items: flex-start;
       justify-content: center;
       background: #EAECEF;
       border: 3px solid var(--border-black);
-      padding: 16px 12px;
+      padding: 18px 12px;
       overflow-y: auto;
     }
 
     /* 실제 PNG로 캡처될 영수증 카드 */
     #receipt-card {
-      width: 360px;
+      width: 100%;
+      max-width: 360px;
       background: #FFFDF7;
       border-left: 2px solid #181818;
       border-right: 2px solid #181818;
-      padding: 18px 18px 20px;
+      padding: 18px 16px 20px;
       color: #181818;
       position: relative;
       box-shadow: 0 6px 16px rgba(0,0,0,0.15);
@@ -655,12 +709,15 @@
       font-size: 18px;
       font-weight: 900;
       margin-bottom: 4px;
+      word-break: break-word;
     }
 
     .rcp-meta {
       font-size: 11px;
       display: flex;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px;
       margin-top: 6px;
       font-weight: 700;
     }
@@ -668,16 +725,18 @@
     .rcp-badges {
       display: flex;
       justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 4px;
       background: #F4F1EA;
       border: 1.5px solid #181818;
       padding: 6px 4px;
       margin-bottom: 10px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
     }
 
     .rcp-list {
-      font-size: 11.5px;
+      font-size: 12px;
       line-height: 1.45;
       border-bottom: 2px dashed #181818;
       padding-bottom: 10px;
@@ -697,7 +756,7 @@
     .rcp-item {
       padding-left: 4px;
       margin-bottom: 3px;
-      word-break: keep-all;
+      word-break: break-word;
     }
 
     .rcp-q-label {
@@ -718,6 +777,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       border: 1.5px solid #181818;
       padding: 6px 10px;
       margin-bottom: 8px;
@@ -728,11 +788,12 @@
       text-align: left;
       font-size: 12px;
       font-weight: 800;
+      word-break: keep-all;
     }
 
     #receipt-sign-img {
       height: 36px;
-      max-width: 120px;
+      max-width: 110px;
       object-fit: contain;
     }
 
@@ -754,7 +815,8 @@
     .sign-controls {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
+      width: 100%;
     }
 
     .sign-box {
@@ -764,28 +826,31 @@
     }
 
     .sign-box-title {
-      font-size: 15px;
+      font-size: clamp(14px, 1.1vw, 17px);
       font-weight: 800;
       margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
 
     #sign-canvas {
       width: 100%;
-      height: 105px;
+      height: 120px;
       background: #FFFDF7;
       border: 2px dashed var(--border-black);
       cursor: crosshair;
       touch-action: none;
+      display: block;
     }
 
     .small-btn {
       background: #EFEFEF;
       border: 2px solid var(--border-black);
-      padding: 4px 10px;
-      font-size: 12px;
+      padding: 6px 12px;
+      min-height: 40px;
+      font-size: clamp(12px, 0.95vw, 14px);
       font-weight: 700;
       cursor: pointer;
     }
@@ -798,14 +863,15 @@
 
     /* 하단 윈도우 작업 표시줄 */
     .taskbar {
-      height: 38px;
+      min-height: 40px;
       background: var(--win-gray);
       border-top: 3px solid #FFFFFF;
       outline: 2px solid var(--border-black);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 10px;
+      padding: 4px 10px;
+      gap: 8px;
       z-index: 10;
     }
 
@@ -813,34 +879,220 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      min-width: 0;
     }
 
     .start-btn {
       background: var(--win-gray);
       border: 2.5px solid var(--border-black);
       box-shadow: inset 1.5px 1.5px 0 #FFF;
-      padding: 2px 10px;
+      padding: 3px 10px;
       font-weight: 900;
       font-size: 13px;
       display: flex;
       align-items: center;
       gap: 4px;
+      white-space: nowrap;
     }
 
     .active-tab {
       background: #E4E4E4;
       border: 2px solid var(--border-black);
-      padding: 2px 14px;
+      padding: 3px 12px;
       font-size: 13px;
       font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .tray-clock {
       border: 2px inset #888;
-      padding: 2px 10px;
+      padding: 3px 10px;
       font-size: 12px;
       font-weight: 700;
       background: #D4D4D4;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ===== 노트북 · 전자칠판 (1280px 이상: 뒷자리 가독성 강화) ===== */
+    @media (min-width: 1280px) {
+      .desktop-area {
+        padding: 20px 32px;
+        gap: 28px;
+      }
+
+      .badge-dock {
+        width: 136px;
+        gap: 14px;
+      }
+
+      .dock-icon {
+        width: 68px;
+        height: 68px;
+        font-size: 32px;
+      }
+
+      .dock-label {
+        font-size: 14px;
+      }
+
+      .win-window {
+        max-width: 1240px;
+        min-height: min(700px, calc(100dvh - 120px));
+      }
+
+      .win-body {
+        padding: 24px 36px;
+      }
+
+      .question-card {
+        padding: 14px 18px;
+      }
+
+      .receipt-preview-wrap {
+        max-height: 600px;
+      }
+    }
+
+    /* ===== 태블릿 세로 (약 820px 이하) ===== */
+    @media (max-width: 960px) {
+      .desktop-area {
+        flex-direction: column;
+        padding: 12px 16px;
+        gap: 12px;
+        justify-content: flex-start;
+      }
+
+      .badge-dock {
+        flex-direction: row;
+        width: 100%;
+        max-width: 820px;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .dock-item {
+        flex: 1;
+        padding: 4px 2px;
+      }
+
+      .dock-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 22px;
+      }
+
+      .dock-label {
+        font-size: 11px;
+      }
+
+      .win-window {
+        min-height: auto;
+        box-shadow: 6px 6px 0 var(--border-black);
+      }
+
+      .win-body {
+        padding: 18px 20px;
+      }
+
+      .result-screen {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .receipt-preview-wrap {
+        max-height: 460px;
+      }
+    }
+
+    /* ===== 휴대폰 (약 390px 포함 640px 이하: 한 줄에 하나씩) ===== */
+    @media (max-width: 640px) {
+      .top-notice {
+        font-size: 12px;
+        padding: 6px 10px;
+      }
+
+      .desktop-area {
+        padding: 10px;
+        gap: 10px;
+      }
+
+      .badge-dock {
+        gap: 4px;
+      }
+
+      .dock-icon {
+        width: 44px;
+        height: 44px;
+        font-size: 20px;
+        border-width: 2.5px;
+        box-shadow: 2px 2px 0 var(--border-black);
+      }
+
+      .dock-label {
+        font-size: 10px;
+      }
+
+      .win-window {
+        border-width: 3px;
+        box-shadow: 4px 4px 0 var(--border-black);
+      }
+
+      .win-titlebar {
+        padding: 6px 10px;
+        border-bottom-width: 3px;
+      }
+
+      .win-body {
+        padding: 14px 12px;
+      }
+
+      .creator-credit {
+        align-self: center;
+        font-size: 11px;
+      }
+
+      .preview-icons {
+        gap: 8px;
+      }
+
+      .preview-folder span.ico {
+        padding: 5px 8px;
+      }
+
+      .prompt-panel {
+        padding: 12px;
+      }
+
+      .action-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .nav-left-group {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+      }
+
+      .prev-btn, .scan-btn {
+        width: 100%;
+      }
+
+      .receipt-preview-wrap {
+        max-height: none;
+        padding: 14px 8px;
+      }
+
+      .result-sub-btns {
+        grid-template-columns: 1fr;
+      }
+
+      .active-tab {
+        display: none;
+      }
     }
   </style>
 </head>
@@ -853,7 +1105,7 @@
 
   <!-- 바탕화면 영역 -->
   <div class="desktop-area">
-    <!-- 왼쪽 배지 5개 아이콘 줄 (클릭 시 해당 단계로 자유 이동) -->
+    <!-- 배지 5개 아이콘 줄 (클릭 시 해당 단계로 자유 이동) -->
     <aside class="badge-dock" id="badge-dock">
       <div class="dock-item" id="badge-0" onclick="jumpToStage(0)">
         <div class="dock-icon">🖥️</div>
@@ -923,7 +1175,7 @@
               </div>
               <h2 class="stage-title pixel" id="stage-title-text">1. 새로운 경험 (New)</h2>
             </div>
-            <div class="pixel" style="font-size:14px; font-weight:700;" id="stage-progress-text">기록 완료: 0 / 3</div>
+            <div class="pixel stage-progress" id="stage-progress-text">기록 완료: 0 / 3</div>
           </div>
 
           <div class="prompt-panel">
@@ -932,7 +1184,7 @@
             <div class="trash-overlay" id="trash-overlay">
               <div class="crumpled-paper">📄💨</div>
               <div style="font-size:44px;">🗑️</div>
-              <div class="pixel" style="font-size:18px; font-weight:900;">비우고 싶은 습관 휴지통 이동 완료!</div>
+              <div class="pixel" style="font-size:clamp(15px, 1.5vw, 20px); font-weight:900;">비우고 싶은 습관 휴지통 이동 완료!</div>
             </div>
 
             <div class="question-list" id="question-list-container">
@@ -942,7 +1194,7 @@
             <div class="action-row">
               <div class="nav-left-group">
                 <button class="prev-btn pixel" id="stage-prev-btn" onclick="goPrev()">◀ 이전 단계</button>
-                <span class="helper-hint">※ 왼쪽 아이콘을 눌러 언제든 다른 단계로 이동할 수 있어요.</span>
+                <span class="helper-hint">※ 아이콘을 눌러 언제든 다른 단계로 이동할 수 있어요.</span>
               </div>
               <button class="scan-btn pixel" id="stage-action-btn" disabled onclick="completeStage()">기록 스캔하기 🔍</button>
             </div>
@@ -990,8 +1242,8 @@
 
           <div class="sign-controls">
             <div style="background:var(--mint-accent); border:3px solid var(--border-black); padding:12px;">
-              <div class="pixel" style="font-size:18px; font-weight:900;">🎉 5개 폴더 기록 & 스캔 완료!</div>
-              <div style="font-size:14px; font-weight:700; margin-top:4px;">왼쪽 영수증에 내가 적은 답변이 모두 담겼어요. 서명 후 PNG로 저장하세요.</div>
+              <div class="pixel" style="font-size:clamp(16px, 1.4vw, 20px); font-weight:900;">🎉 5개 폴더 기록 & 스캔 완료!</div>
+              <div style="font-size:clamp(13px, 1.05vw, 15px); font-weight:700; margin-top:4px; word-break:keep-all;">영수증에 내가 적은 답변이 모두 담겼어요. 서명 후 PNG로 저장하세요.</div>
             </div>
 
             <div class="sign-box">
@@ -1002,12 +1254,12 @@
               <canvas id="sign-canvas"></canvas>
             </div>
 
-            <button class="retro-cta-btn pixel" style="width:100%; font-size:18px;" onclick="downloadReceiptPNG()">
+            <button class="retro-cta-btn pixel" style="width:100%;" onclick="downloadReceiptPNG()">
               다짐서 출력하기 (PNG 저장) 🖨️
             </button>
             <div class="result-sub-btns">
-              <button class="small-btn pixel" style="padding:8px; font-size:12px;" onclick="jumpToStage(4)">◀ 내용 수정하러 가기</button>
-              <button class="small-btn pixel" style="padding:8px; font-size:12px;" onclick="location.reload()">처음부터 다시 하기</button>
+              <button class="small-btn pixel" style="padding:10px;" onclick="jumpToStage(4)">◀ 내용 수정하기</button>
+              <button class="small-btn pixel" style="padding:10px;" onclick="location.reload()">처음부터 다시</button>
             </div>
           </div>
         </section>
@@ -1177,6 +1429,7 @@
       document.getElementById("screen-result").style.display = "none";
       document.getElementById("screen-stage").style.display = "flex";
       renderStage(targetIdx);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function goPrev() {
@@ -1190,6 +1443,7 @@
         document.getElementById("screen-stage").style.display = "none";
         document.getElementById("screen-start").style.display = "flex";
       }
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function renderStage(idx) {
@@ -1241,9 +1495,6 @@
       document.getElementById("paid-stamp").classList.remove("show");
       document.getElementById("trash-overlay").classList.remove("show");
       updateInputProgress();
-
-      const firstInput = container.querySelector("input");
-      if (firstInput) firstInput.focus();
     }
 
     function updateInputProgress() {
@@ -1294,6 +1545,7 @@
           showResultScreen();
         }
       }
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function showResultScreen() {
@@ -1324,7 +1576,7 @@
         });
       });
 
-      initSignaturePad();
+      setTimeout(initSignaturePad, 50);
     }
 
     function escapeHTML(str) {
@@ -1333,31 +1585,50 @@
       }[m]));
     }
 
-    // 손글씨 서명 패드 로직
+    // 손글씨 서명 패드 로직 (반응형 좌표 보정)
     let signCanvas, signCtx, isDrawing = false, hasSigned = false, signPadInitialized = false;
 
-    function initSignaturePad() {
-      signCanvas = document.getElementById("sign-canvas");
-      signCanvas.width = signCanvas.offsetWidth;
-      signCanvas.height = signCanvas.offsetHeight;
+    function resizeSignatureCanvas() {
+      if (!signCanvas) return;
+      const savedData = hasSigned ? document.getElementById("receipt-sign-img").src : null;
+      const rect = signCanvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      signCanvas.width = rect.width;
+      signCanvas.height = rect.height;
       signCtx = signCanvas.getContext("2d");
       signCtx.lineWidth = 3;
       signCtx.lineCap = "round";
       signCtx.strokeStyle = "#181818";
 
-      if (hasSigned) {
-        const existingImg = document.getElementById("receipt-sign-img");
-        if (existingImg.src) signCtx.drawImage(existingImg, 0, 0);
+      if (savedData) {
+        const img = new Image();
+        img.onload = () => signCtx.drawImage(img, 0, 0, signCanvas.width, signCanvas.height);
+        img.src = savedData;
       }
+    }
+
+    function initSignaturePad() {
+      signCanvas = document.getElementById("sign-canvas");
+      resizeSignatureCanvas();
 
       if (signPadInitialized) return;
       signPadInitialized = true;
+
+      window.addEventListener("resize", () => {
+        if (document.getElementById("screen-result").style.display === "grid") {
+          resizeSignatureCanvas();
+        }
+      });
 
       const getPos = (e) => {
         const rect = signCanvas.getBoundingClientRect();
         const clientX = e.touches ? e.touches[0].clientX : e.clientX;
         const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        return { x: clientX - rect.left, y: clientY - rect.top };
+        return {
+          x: (clientX - rect.left) * (signCanvas.width / rect.width),
+          y: (clientY - rect.top) * (signCanvas.height / rect.height)
+        };
       };
 
       const startDraw = (e) => {
@@ -1402,6 +1673,7 @@
     }
 
     function clearSignature() {
+      if (!signCtx) return;
       signCtx.clearRect(0, 0, signCanvas.width, signCanvas.height);
       hasSigned = false;
       updateReceiptSignature();
